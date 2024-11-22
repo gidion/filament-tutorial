@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\CategoryResource\Pages;
 use App\Filament\Admin\Resources\CategoryResource\RelationManagers;
+use App\Filament\Admin\Resources\CategoryResource\RelationManagers\PostsRelationManager;
 use App\Models\Category;
 use Doctrine\DBAL\Schema\Column;
 use Filament\Forms;
@@ -58,7 +59,7 @@ class CategoryResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            PostsRelationManager::class,
         ];
     }
 

@@ -2,8 +2,10 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Resources\PostResource\RelationManagers\AuthorsRelationManager;
 use Filament\Forms;
 use App\Models\Post;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Group;
 use Filament\Tables;
 use App\Models\Category;
@@ -50,9 +52,10 @@ class PostResource extends Resource
                             
 
                         Select::make('category_id')
-                            ->options(Category::all()->pluck('name', 'id'))
-                            ->label('Category'),
-
+                            ->relationship('category','name')
+                            ->searchable()
+                            ->label('Category')
+                            ->required(),
                         ColorPicker::make('color')->required(),   
                                                                                                             //2
                         MarkdownEditor::make('content')->required()->columnSpanFull(),//->columnSpan('full'),  
@@ -73,6 +76,12 @@ class PostResource extends Resource
                         TagsInput::make('tags')->required(),
                         Checkbox::make('published'),
                     ]),
+                    /*
+                    Section::make('Authors')->schema([
+                                //relationship name
+                         CheckboxList::make('authors')->relationship('authors','name')
+                    ]),
+                    */
                 ]),
                 
             ])->columns(3);
@@ -139,7 +148,7 @@ class PostResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            AuthorsRelationManager::class,
         ];
     }
 
