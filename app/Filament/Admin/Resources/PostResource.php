@@ -2,32 +2,38 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Admin\Resources\PostResource\RelationManagers\AuthorsRelationManager;
 use Filament\Forms;
 use App\Models\Post;
-use Filament\Forms\Components\CheckboxList;
-use Filament\Forms\Components\Group;
 use Filament\Tables;
 use App\Models\Category;
 use Filament\Forms\Form;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Filament\Resources\Resource;
+use Filament\Forms\Components\Tabs;
+use Filament\Tables\Filters\Filter;
+use Filament\Forms\Components\Group;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\Tabs\Tab;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
+use Filament\Support\Enums\IconPosition;
 use Filament\Tables\Columns\ColorColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Forms\Components\FileUpload;
 use Illuminate\Database\Eloquent\Builder;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Tables\Columns\BooleanColumn;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\MarkdownEditor;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Admin\Resources\PostResource\Pages;
 use App\Filament\Admin\Resources\PostResource\RelationManagers;
+use App\Filament\Admin\Resources\PostResource\RelationManagers\AuthorsRelationManager;
 
 class PostResource extends Resource
 {
@@ -39,10 +45,12 @@ class PostResource extends Resource
     {
         return $form
             ->schema([
-                Section::make('Create Post')
-                    ->description('Create a post here')
-                    //->aside()
-                    ->schema([
+
+                Tabs::make('Create New Post')->Tabs([
+                    Tab::make('Info')
+                        ->icon('heroicon-m-inbox')
+                        ->iconPosition(IconPosition::After)
+                        ->schema([
                         //use methods for validation above rules
                         TextInput::make('title')->rules('')->required(),
                         TextInput::make('slug')->required()
@@ -56,12 +64,29 @@ class PostResource extends Resource
                             ->searchable()
                             ->label('Category')
                             ->required(),
-                        ColorPicker::make('color')->required(),   
-                                                                                                            //2
-                        MarkdownEditor::make('content')->required()->columnSpanFull(),//->columnSpan('full'),  
+                        ColorPicker::make('color')->required(),                                
+                    ]),
+                    Tab::make('Content')
+                        ->schema([
+                        MarkdownEditor::make('content')->required()->columnSpanFull(),//->columnSpan('full'),
+                    ]),
+                    Tab::make('Image')
+                        ->schema([
+                        FileUpload::make('thumbnail')
+                            ->disk('public')
+                            ->directory('thumbnails'),
+                    ]),
+                ])->columnSpanFull()->activeTab(1)->persistTabInQueryString(),
+                /*
+                Section::make('Create Post')
+                    ->description('Create a post here')
+                    //->aside()
+                    ->schema([                                                                                                         //2
+                          
                 ])->columnSpan(2)->columns(2),
-
+                */
                 Group::make()->schema([
+                    /*
                     Section::make('Image')
                         ->collapsible(true)
                         ->schema([
@@ -72,6 +97,7 @@ class PostResource extends Resource
                             
                         
                     ])->columnSpan(1),
+                    */
                     Section::make('Meta')->schema([
                         TagsInput::make('tags')->required(),
                         Checkbox::make('published'),
@@ -132,7 +158,25 @@ class PostResource extends Resource
                     ->toggleable(),
             ])
             ->filters([
-                //
+                /*
+                            //label
+                Filter::make('Published Posts')->query(
+                    function (Builder $query) { 
+                        return $query->where('published', true);
+                    }
+                ),
+                */
+                //for boolean based filtering and such
+                TernaryFilter::make('published'),
+                SelectFilter::make('category_id')
+                    //->options(Category::all()
+                    //    ->pluck('name','id')  
+                    //)
+                    ->relationship('category', 'name')
+                    ->multiple()
+                    ->preload()
+                    ->label('Categories')
+                ,
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
