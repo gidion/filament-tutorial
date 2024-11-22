@@ -27,7 +27,7 @@ class UserResource extends Resource
         return $form
             ->schema([
                 TextInput::make('name')->required(),
-                TextInput::make('email')->required()->email(),
+                TextInput::make('email')->required()->email()->unique(ignoreRecord: true),
                 TextInput::make(name: 'password')
                     ->required()
                     ->password()

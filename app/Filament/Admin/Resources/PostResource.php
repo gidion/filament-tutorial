@@ -41,9 +41,13 @@ class PostResource extends Resource
                     ->description('Create a post here')
                     //->aside()
                     ->schema([
-                        TextInput::make('title')->required(),
-                        TextInput::make('slug')->required(),
-                        
+                        //use methods for validation above rules
+                        TextInput::make('title')->rules('')->required(),
+                        TextInput::make('slug')->required()
+                            ->minLength(4)
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true),
+                            
 
                         Select::make('category_id')
                             ->options(Category::all()->pluck('name', 'id'))
@@ -71,7 +75,7 @@ class PostResource extends Resource
                     ]),
                 ]),
                 
-            ])->columns();
+            ])->columns(3);
                 /*->columns([
                 'default' => 1,
                 'md' => 2,
@@ -85,20 +89,45 @@ class PostResource extends Resource
     {
         return $table
             ->columns([
-                ImageColumn::make('thumbnail'),
-                ColorColumn::make('color'),
-                TextColumn::make('title'),
-                TextColumn::make('slug'),
+                TextColumn::make('id')
+                    ->sortable()
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                ImageColumn::make('thumbnail')
+                    ->toggleable(),
+                ColorColumn::make('color')
+                    ->toggleable(),
+                TextColumn::make('title')
+                    ->sortable()
+                    ->searchable()
+                    ->toggleable(),
+                TextColumn::make('slug')
+                    ->sortable()
+                    ->searchable()
+                    ->toggleable(),
                 //uses Post->category()
-                TextColumn::make('category.name'),
-                TextColumn::make('tags'),
-                BooleanColumn::make('published'),
+                TextColumn::make('category.name')
+                    ->sortable()
+                    ->searchable()
+                    ->toggleable(),
+                TextColumn::make('tags')
+                    ->sortable()
+                    ->searchable()
+                    ->toggleable(),
+                BooleanColumn::make('published')
+                    ->toggleable(),
+                TextColumn::make('updated_at')->label('Last updated at')
+                    ->dateTime()    
+                    ->sortable()
+                    ->searchable()
+                    ->toggleable(),
             ])
             ->filters([
                 //
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

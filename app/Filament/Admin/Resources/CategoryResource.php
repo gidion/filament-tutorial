@@ -28,7 +28,10 @@ class CategoryResource extends Resource
         return $form
             ->schema([
                 TextInput::make('name')->required(),
-                TextInput::make('slug')->required(),
+                TextInput::make('slug')->required()
+                    ->minLength(4)
+                    ->maxLength(255)
+                    ->unique(ignoreRecord: true),
             ]);
     }
 
