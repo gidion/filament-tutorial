@@ -145,7 +145,15 @@ class PostResource extends Resource
                 TextColumn::make('category.name')
                     ->sortable()
                     ->searchable()
-                    ->toggleable(),
+                    ->toggleable()
+                    ->badge()
+                    ->color(function (string $state): string {
+                        return match ($state) {
+                            'Livewire' => 'danger',
+                            'Laravel'=> 'success',
+                            default => '',
+                        };
+                    }),
                 TextColumn::make('tags')
                     ->sortable()
                     ->searchable()

@@ -34,6 +34,11 @@ class UserResource extends Resource
                     ->password()
                     ->readOnlyOn('edit')
                     ->visibleOn('create'),
+                Forms\Components\Select::make('roles')
+                    ->relationship('roles', 'name')
+                    ->multiple()
+                    ->preload()
+                    ->searchable(),
                 /*
                 Select::make('Test')->options([
                     'Value'=> 'Name',
@@ -47,8 +52,16 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name'),
-                TextColumn::make('email'),
+                TextColumn::make('name')->searchable()->sortable(),
+                TextColumn::make('email')->searchable()->sortable(),
+                TextColumn::make('created_at')
+                    ->datetime()
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('updated_at')
+                    ->datetime()
+                    ->searchable()
+                    ->sortable(),
             ])
             ->filters([
                 //

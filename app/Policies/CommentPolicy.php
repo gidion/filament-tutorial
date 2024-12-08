@@ -63,4 +63,28 @@ class CommentPolicy
     {
         return $user->can("force_delete_comment");
     }
+
+    /**
+     * Determine whether the user can delete the model.
+     */
+    public function deleteAny(User $user): bool
+    {
+        return $user->can("delete_any_comment");
+    }
+
+    /**
+     * Determine whether the user can restore the model.
+     */
+    public function restoreAny(User $user): bool
+    {
+        return $user->can("restore_any_comment");
+    }
+
+    /**
+     * Determine whether the user can permanently delete the model.
+     */
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->can("force_delete_any_comment");
+    }
 }
