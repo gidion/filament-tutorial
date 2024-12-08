@@ -2,20 +2,21 @@
 
 namespace App\Filament\Admin\Resources;
 
+use Filament\Forms;
+use Filament\Tables;
+use App\Models\Category;
+use Filament\Forms\Form;
+use Filament\Tables\Table;
+use Illuminate\Support\Str;
+use Doctrine\DBAL\Schema\Column;
+use Filament\Resources\Resource;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Forms\Components\TextInput;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Admin\Resources\CategoryResource\Pages;
 use App\Filament\Admin\Resources\CategoryResource\RelationManagers;
 use App\Filament\Admin\Resources\CategoryResource\RelationManagers\PostsRelationManager;
-use App\Models\Category;
-use Doctrine\DBAL\Schema\Column;
-use Filament\Forms;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
-use Filament\Resources\Resource;
-use Filament\Tables;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Filament\Tables\Columns\TextColumn;
 
 class CategoryResource extends Resource
 {
@@ -28,7 +29,29 @@ class CategoryResource extends Resource
     {
         return $form
             ->schema([
-                TextInput::make('name')->required(),
+                TextInput::make('name')
+                    ->required()
+                    //call state update after clicking out of input
+                    ->live(onBlur: true)          
+                                                            
+                                                                                
+                                                                                             
+                                                                                                             
+                    ->afterStateUpdated(
+              function (
+                            string $operation, //current operation(create, edit, delete), 
+                            string $state, //state = current value of this input, 
+                            Forms\Set $set, //Set allows us to update other inputs
+                            Forms\Get $get, //get allows us to get other inputs, requires target input to have live() for getting live values
+                            Category $category //get current model(with attributes)
+                        ) {
+                            if ($operation === 'edit') {
+                                return;
+                            }
+                            //$get('title')
+                            $set('slug',  Str::slug($state));
+                        }
+                    ),
                 TextInput::make('slug')->required()
                     ->minLength(4)
                     ->maxLength(255)
