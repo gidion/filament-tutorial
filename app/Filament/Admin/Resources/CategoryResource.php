@@ -32,11 +32,7 @@ class CategoryResource extends Resource
                 TextInput::make('name')
                     ->required()
                     //call state update after clicking out of input
-                    ->live(onBlur: true)          
-                                                            
-                                                                                
-                                                                                             
-                                                                                                             
+                    ->live(onBlur: true)                                                                             
                     ->afterStateUpdated(
               function (
                             string $operation, //current operation(create, edit, delete), 
