@@ -2,17 +2,14 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Admin\Resources\PostResource\RelationManagers\CommentsRelationManager;
 use Filament\Forms;
 use App\Models\Post;
-use Filament\Navigation\NavigationGroup;
 use Filament\Tables;
 use App\Models\Category;
 use Filament\Forms\Form;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Filament\Resources\Resource;
+use Illuminate\Support\HtmlString;
 use Filament\Forms\Components\Tabs;
 use Filament\Tables\Filters\Filter;
 use Filament\Forms\Components\Group;
@@ -23,19 +20,23 @@ use Filament\Forms\Components\Tabs\Tab;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
+use Filament\Navigation\NavigationGroup;
 use Filament\Support\Enums\IconPosition;
 use Filament\Tables\Columns\ColorColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Forms\Components\FileUpload;
+use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Tables\Columns\BooleanColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\MarkdownEditor;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Admin\Resources\PostResource\Pages;
 use App\Filament\Admin\Resources\PostResource\RelationManagers;
 use App\Filament\Admin\Resources\PostResource\RelationManagers\AuthorsRelationManager;
+use App\Filament\Admin\Resources\PostResource\RelationManagers\CommentsRelationManager;
 
 class PostResource extends Resource
 {
@@ -50,12 +51,31 @@ class PostResource extends Resource
     {
         return $form
             ->schema([
-
                 Tabs::make('Create New Post')->Tabs([
                     Tab::make('Info')
                         ->icon('heroicon-m-inbox')
                         ->iconPosition(IconPosition::After)
                         ->schema([
+                            \LaraZeus\Popover\Form\PopoverForm::make('title')
+                            ->label('Author')
+                            ->trigger('hover')
+                            ->placement('bottom') 
+                            ->popOverMaxWidth('none')
+                            ->content(function($record) use($form)
+                                {
+                                    return new HtmlString(
+                                  '<div class="row" style="width: 300px; margin: 1%;">' .	
+                                            '<div class="col-12">'.
+                                                '<b>Author Name: </b>'. $form->getRecord()->authors->first()->name . 
+                                            '</div> <br>'.
+                                            '<div class="col-12">'.
+                                                '<b>Author email: </b> '. $form->getRecord()->authors->first()->email
+                                            .'</div>'
+                                        . '</div>');
+                                    
+                                }
+                            )
+                                    ,
                         //use methods for validation above rules
                         TextInput::make('title')->rules('')->required(),
                         TextInput::make('slug')->required()
