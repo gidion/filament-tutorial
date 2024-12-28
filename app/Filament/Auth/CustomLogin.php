@@ -16,8 +16,7 @@ class CustomLogin extends Login
                     ->schema([
                         $this->getEmailFormComponent(),
                         $this->getPasswordFormComponent(),
-                        $this->getRememberFormComponent(),
-                        $this->getLoginFormComponent(),
+                        $this->getRememberFormComponent(), 
                     ])
                     ->statePath('data'),
             ),
